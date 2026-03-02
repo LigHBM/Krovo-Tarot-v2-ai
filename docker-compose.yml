@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: tarot-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - ai-network
+
+  ai-service:
+    build: .
+    container_name: tarot-ai
+    depends_on:
+      - rabbitmq
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: guest
+      RABBITMQ_PASSWORD: guest
+      LLM_PROVIDER: openai
+      LLM_API_URL: https://api.openai.com/v1/chat/completions
+      LLM_API_KEY: ${OPENAI_API_KEY}  # передать через .env
+      LLM_MODEL: gpt-3.5-turbo
+      LLM_TIMEOUT: 120s
+      LOGGING_LEVEL_COM_TAROT_AI: DEBUG
+    ports:
+      - "8081:8080"  # для actuator
+    networks:
+      - ai-network
+
+volumes:
+  rabbitmq_data:
+
+networks:
+  ai-network:
+    driver: bridge

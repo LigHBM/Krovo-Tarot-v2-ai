@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: tarot-ai
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    connection-timeout: 5000ms
+
+  # Настройки ретраев
+  retry:
+    max-attempts: 3
+    backoff-delay: 1000
+    max-backoff-delay: 10000
+
+# Очереди RabbitMQ (должны совпадать с Core)
+rabbitmq:
+  queues:
+    input: ai.input
+    output: ai.output
+    error: ai.error
+
+# Настройки LLM (например, OpenAI)
+llm:
+  provider: ${LLM_PROVIDER:openai}
+  api-url: ${LLM_API_URL:https://api.openai.com/v1/chat/completions}
+  api-key: ${LLM_API_KEY:}
+  model: ${LLM_MODEL:gpt-4}
+  timeout: 120s
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    com.tarot.ai: DEBUG
+    org.springframework.amqp: INFO
